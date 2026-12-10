@@ -27,12 +27,12 @@ public class ParkingLot implements Reportable {
     }
 
     //close vehicle ticket and returns the fee to collect at gate = enter exit vehicle
-    public double exitVehicle(String plate, LocalDateTime exit)
-            throws InvalidPlateException, InvalidTimeException {
+    public double exitVehicle(String plate, LocalDateTime exit) throws InvalidPlateException, InvalidTimeException {
         ParkingTicket t = findByPlate(plate);
-        if (t == null) {
+
+        if (t == null)
             throw new InvalidPlateException("No parked vehicle with plate " + plate.trim().toUpperCase() + ".");
-        }
+
         t.close(exit);
 
         activeTickets.remove(t);

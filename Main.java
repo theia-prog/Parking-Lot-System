@@ -1,5 +1,5 @@
 import DAOs.ParkingDataFile;
-import Models.ConsoleMenu;
+import View.ConsoleMenu;
 import Models.ParkingLot;
 
 // Entry point of the program.
