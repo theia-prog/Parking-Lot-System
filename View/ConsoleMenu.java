@@ -1,6 +1,7 @@
 package View;
 
 import DAOs.ParkingDataFile;
+import Exceptions.DuplicatedItemException;
 import Exceptions.InvalidPlateException;
 import Exceptions.InvalidTimeException;
 import Models.ParkingLot;
@@ -71,6 +72,10 @@ public class ConsoleMenu {
     private void registerVehicle() {
         try {
             String plate = Vehicle.validatePlate(readLine("Enter plate number: "));
+
+            if (lot.findByPlate(plate) != null)
+              throw new DuplicatedItemException("This vehicle already existed!");
+
             System.out.println("Vehicle type:\n1. Car\n2. Motorcycle\n3. Truck");
             int choice = readInt("Choose type: ");
             String type;
@@ -90,7 +95,7 @@ public class ConsoleMenu {
             ParkingTicket ticket = lot.enterVehicle(Vehicle.create(type, plate), entry);
             System.out.println("Ticket issued: " + ticket.getTicketId() + " (" + type + ")");
             dataFile.save(lot); //save right away
-        } catch (InvalidPlateException | InvalidTimeException | IllegalArgumentException e) {
+        } catch (InvalidPlateException | InvalidTimeException | IllegalArgumentException | DuplicatedItemException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
@@ -98,12 +103,27 @@ public class ConsoleMenu {
     private void recordExit() {
         try {
             String plate = Vehicle.validatePlate(readLine("Enter plate number: "));
+
+            boolean hasHistory = false;
+
+            for (ParkingTicket item : lot.getHistory())
+                if (item.getVehicle().getPlateNumber().equalsIgnoreCase(plate)) {
+                    hasHistory = true;
+                    break;
+                }
+
+            if (lot.findByPlate(plate) == null) {
+                if (hasHistory)
+                    throw new DuplicatedItemException("This vehicle already exited!");
+                throw new InvalidPlateException("No parked vehicle with plate " + plate + ".");
+            }
+
             LocalDateTime exit = readTime("Enter exit time");
             double fee = lot.exitVehicle(plate, exit);
             System.out.printf("Amount due: %.2f%n", fee);
             System.out.println("Fee collected at gate. Ticket closed.");
             dataFile.save(lot);
-        } catch (InvalidPlateException | InvalidTimeException e) {
+        } catch (InvalidPlateException | InvalidTimeException | DuplicatedItemException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
